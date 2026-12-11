@@ -4,6 +4,7 @@ import { designFromOccasion, OCCASIONS } from './templates.js';
 import { renderFace } from './textures.js';
 import { buildDesignPdf } from './download.js';
 import { priceLabel } from './pricing.js';
+import { track, trackOnce, ITEM, VALUE } from './analytics.js';
 import { Designer } from './chat.js';
 import { initDemo } from './demo.js';
 
@@ -78,6 +79,7 @@ import { initDemo } from './demo.js';
     if (b) applyTemplate(b.dataset.k);
   });
   function applyTemplate(key) {
+    track('select_content', { content_type: 'template', item_id: key });
     const { coverPhoto, signature } = design;
     Object.assign(design, designFromOccasion(key), { coverPhoto });
     if (signature && signature !== 'Your name') design.signature = signature;
@@ -148,6 +150,7 @@ import { initDemo } from './demo.js';
     text = text.trim();
     if (!text || busy) return;
     busy = true;
+    track('chat_prompt', { turn: transcript.filter((t) => t.role === 'user').length + 1 });
     $('sendBtn').disabled = true;
     $('chips').hidden = true;
     addMsg('user', text);
@@ -187,6 +190,7 @@ import { initDemo } from './demo.js';
     const img = new Image();
     img.onload = () => {
       design.coverPhoto = img;
+      track('photo_added');
       refresh();
       peekCover();
       addMsg('note', 'Added your photo to the cover.');
@@ -199,10 +203,10 @@ import { initDemo } from './demo.js';
 
   const angle = $('angle');
   const setPlay = (on) => { view.play(on); $('playBtn').textContent = on ? '❚❚ Pause' : '▶ Animate'; };
-  angle.addEventListener('input', () => { setPlay(false); view.setAngle(+angle.value); });
+  angle.addEventListener('input', () => { trackOnce('preview_turn'); setPlay(false); view.setAngle(+angle.value); });
   $('openBtn').addEventListener('click', () => { setPlay(false); angle.value = 95; view.setAngle(95); });
   $('closeBtn').addEventListener('click', () => { setPlay(false); angle.value = 0; view.setAngle(0); });
-  $('playBtn').addEventListener('click', () => setPlay(!view.playing));
+  $('playBtn').addEventListener('click', () => { trackOnce('preview_animate'); setPlay(!view.playing); });
   view.onAngle = (a) => { angle.value = a; };
 
   let timer = 0;
@@ -275,6 +279,7 @@ import { initDemo } from './demo.js';
   }
 
   function openDialog(done) {
+    if (!done) track('view_item', { currency: 'AUD', value: VALUE, items: [ITEM] });
     setPlay(false);
     view.setAngle(95, false);
     requestAnimationFrame(() => { $('orderPreview').src = view.snapshot(); });
@@ -295,24 +300,27 @@ import { initDemo } from './demo.js';
     try {
       const paid = readPaid();
       if (paid && paid.hash === hashOf(design) && (await isPaid(paid.session))) {
+        track('pdf_download', { method: 'redownload' });
         savePdf();
         $('checkoutForm').hidden = true;
         $('confirmation').hidden = false;
         return;
       }
       stashDesign();
+      track('begin_checkout', { currency: 'AUD', value: VALUE, items: [ITEM] });
       const res = await fetch('/api/checkout', { method: 'POST' });
       const body = await res.json().catch(() => ({}));
       if (!res.ok || !body.url) throw new Error(body.error || 'Could not start the payment. Please try again.');
       location.href = body.url;
     } catch (err) {
+      track('checkout_error');
       $('orderError').textContent = err.message;
     } finally {
       btn.disabled = false;
     }
   });
 
-  $('downloadAgain').addEventListener('click', savePdf);
+  $('downloadAgain').addEventListener('click', () => { track('pdf_download', { method: 'download_again' }); savePdf(); });
   $('doneBtn').addEventListener('click', () => dialog.close());
 
   // Back from Stripe: restore the design, check the payment with the server, then download.
@@ -322,7 +330,7 @@ import { initDemo } from './demo.js';
     if (!session && !params.has('cancelled')) return;
     history.replaceState(null, '', location.pathname);
     showApp();
-    if (!session) return;
+    if (!session) { track('checkout_cancelled'); return; }
     try {
       const pending = JSON.parse(sessionStorage.getItem(PENDING) || 'null');
       if (pending) {
@@ -335,7 +343,10 @@ import { initDemo } from './demo.js';
         refresh();
       }
       if (!(await isPaid(session))) { openDialog(false); $('orderError').textContent = 'We could not confirm that payment yet. If you were charged, email hello@popcard.art.'; return; }
+      const firstTime = readPaid()?.session !== session;
       localStorage.setItem(PAID, JSON.stringify({ session, hash: hashOf(design) }));
+      if (firstTime) track('purchase', { transaction_id: session, currency: 'AUD', value: VALUE, items: [ITEM] });
+      track('pdf_download', { method: 'after_purchase' });
       sessionStorage.removeItem(PENDING);
       openDialog(true);
       savePdf();
@@ -374,17 +385,19 @@ import { initDemo } from './demo.js';
     document.body.classList.remove('in-app');
   }
   $('homeBtn').addEventListener('click', showHome);
-  $('homeStart').addEventListener('click', () => { showApp(); $('input').focus(); });
-  $('ctaStart').addEventListener('click', () => { showApp(); $('input').focus(); });
+  $('homeStart').addEventListener('click', () => { track('start_design', { source: 'header' }); showApp(); $('input').focus(); });
+  $('ctaStart').addEventListener('click', () => { track('start_design', { source: 'footer_cta' }); showApp(); $('input').focus(); });
   $('homeForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const v = $('homePrompt').value.trim();
+    track('start_design', { source: 'hero_prompt', has_prompt: !!v });
     showApp();
     if (v) send(v);
   });
   $('homeChips').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
+    track('start_design', { source: 'hero_chip' });
     showApp();
     send(b.textContent);
   });
@@ -393,10 +406,10 @@ import { initDemo } from './demo.js';
     `<button class="hcard" data-k="${k}" style="background:${o.colors.paper}"><span class="dot" style="background:${o.colors.accent}"></span><b>${o.label}</b><small>Pop-out card</small></button>`).join('');
   $('homeGrid').addEventListener('click', (e) => {
     const b = e.target.closest('.hcard');
-    if (b) { showApp(); applyTemplate(b.dataset.k); }
+    if (b) { track('start_design', { source: 'home_template' }); showApp(); applyTemplate(b.dataset.k); }
   });
 
-  initDemo(() => { showApp(); $('input').focus(); });
+  initDemo(() => { track('start_design', { source: 'demo_cta' }); showApp(); $('input').focus(); });
 
   // ---------- start ----------
 
