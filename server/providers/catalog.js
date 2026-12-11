@@ -1,7 +1,7 @@
 // Our own product catalogue. Each provider maps these to its own SKUs.
 export const PRODUCTS = [
-  { id: 'popcard-5x7', name: 'Pop-out card, 5×7 in (127×178 mm)', size: [127, 178], basePrice: 9.95 },
-  { id: 'popcard-a5', name: 'Pop-out card, A5 (148×210 mm)', size: [148, 210], basePrice: 12.95 },
+  { id: 'popcard-5x7', name: 'Pop-out card kit, 5×7 in (127×178 mm), assembly required', size: [127, 178], basePrice: 9.95 },
+  { id: 'popcard-a5', name: 'Pop-out card kit, A5 (148×210 mm), assembly required', size: [148, 210], basePrice: 12.95 },
 ];
 
 export const SHIPPING = {

@@ -248,3 +248,9 @@ legend { font-weight: 800; font-size: 18px; margin-bottom: 6px; }
 .p30 b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--coral);border:2px solid var(--ink);font-size:14px}
 .p30 strong{font-size:13px;font-weight:800}
 .p30:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+
+.assembly-note{margin-top:12px;background:var(--yellow);border:3px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);padding:10px 14px;color:var(--ink)}
+.assembly-note b{font-weight:800;font-size:17px}
+.assembly-note p{margin:4px 0 0;font-size:14px;line-height:1.35}
+.check{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;font-size:14px;font-weight:600;line-height:1.3;margin:8px 0}
+.check input{width:22px!important;height:22px;min-width:22px;flex:0 0 22px;padding:0!important;margin:0;box-shadow:none!important;accent-color:var(--blue)}

@@ -77,6 +77,18 @@ export class ProdigiProvider {
           sizing: 'fillPrintArea',
           assets: [{ printArea: 'default', url: this.assetUrl(files.outside) }],
         },
+        // Kit parts: the pop-up cut sheet and the assembly guide, each a flat print, one per card.
+        // Only sent when a flat-print SKU is configured (PRODIGI_SKU_SHEET).
+        ...(this.skus.sheet
+          ? ['popups', 'instructions']
+              .filter((k) => files[k])
+              .map((k) => ({
+                sku: this.skus.sheet,
+                copies: quantity,
+                sizing: 'fillPrintArea',
+                assets: [{ printArea: 'default', url: this.assetUrl(files[k]) }],
+              }))
+          : []),
       ],
     });
     return { id: json.order?.id, status: json.order?.status?.stage || 'InProgress' };

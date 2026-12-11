@@ -12,6 +12,7 @@ export function createProvider(env = process.env) {
         skus: {
           'popcard-5x7': env.PRODIGI_SKU_5X7,
           'popcard-a5': env.PRODIGI_SKU_A5,
+          sheet: env.PRODIGI_SKU_SHEET,
         },
         assetUrl: (file) => `${env.PUBLIC_BASE_URL}/files/${file}`,
       });

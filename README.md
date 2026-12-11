@@ -26,8 +26,13 @@ Repo secrets needed: `CLOUDFLARE_API_TOKEN` (Workers edit + zone DNS edit for po
 ## Payments and printing (off by default)
 Flow: browser posts the order and PNG print files to `/api/orders` -> Worker stores them in R2 (`popcard-orders`) and creates a Stripe Checkout Session -> on `checkout.session.completed` the webhook `/api/stripe-webhook` sends the order to Prodigi (`ProdigiProvider`), which downloads the artwork from `/files/<name>`.
 
-Worker secrets (`npx wrangler secret put NAME`): `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (webhook endpoint `https://popcard.art/api/stripe-webhook`, event `checkout.session.completed`), `PRODIGI_API_KEY`, `PRODIGI_SKU_5X7`, `PRODIGI_SKU_A5`; optional `PRODIGI_ENV=live` (default sandbox). Without `STRIPE_SECRET_KEY` the app runs its simulated order flow. If the Prodigi key is missing, paid orders stay in R2 for manual fulfilment (the webhook returns 503 so Stripe retries).
+Worker secrets (`npx wrangler secret put NAME`): `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (webhook endpoint `https://popcard.art/api/stripe-webhook`, event `checkout.session.completed`), `PRODIGI_API_KEY`, `PRODIGI_SKU_5X7`, `PRODIGI_SKU_A5`, `PRODIGI_SKU_SHEET` (a flat A4 print, used for the pop-up sheet and the assembly guide); optional `PRODIGI_ENV=live` (default sandbox). Without `STRIPE_SECRET_KEY` the app runs its simulated order flow. If the Prodigi key is missing, paid orders stay in R2 for manual fulfilment (the webhook returns 503 so Stripe retries).
 
-Prodigi prints flat/folded cards only. The pop-up layers are stored as `files.popups` for a die-cut partner or manual kit. Verify the SKU and print-area layout in Prodigi sandbox before going live.
+## What the printer gets and what the customer receives
+Sent to Prodigi per order, one copy per card: (1) the folded greeting card, artwork `outside` + `inside`; (2) the pop-up cut sheet `popups` (solid red cut lines, dashed blue fold lines, per-piece glue positions); (3) the A4 assembly guide `instructions` (needs `PRODIGI_SKU_SHEET`; items 2 and 3 are flat prints and may ship in separate parcels).
+
+Received by the customer: a printed folded card plus a pop-up sheet and an assembly guide. It is a KIT, not a finished pop-out card: roughly 15 minutes with scissors and glue. This is stated on the homepage, in the checkout (notice plus a required acknowledgement tick box), on the order confirmation, in the Stripe line item name and in the guide itself. Keep that wording if you change the flow. The real fix is a die-cut partner who ships a finished pop-up.
+
+Prodigi prints flat/folded cards only. Verify the SKU and print-area layout in Prodigi sandbox before going live.
 
 See `DESIGN.md` for the design system.

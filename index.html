@@ -106,7 +106,7 @@
           </div>
           <div class="demo-prog"><span id="demoProg"></span></div>
         </div>
-        <div class="steps"><div class="step"><span class="ico" style="background:#b9a7ff"><svg aria-hidden="true" viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#14141f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 10h36v22H24l-9 8v-8H6z"></path></svg></span><h3>Describe it</h3><p>Tell the designer who the card is for and what they love. It drafts the whole card, and you keep refining it in chat.</p></div><div class="step"><span class="ico" style="background:#7ee0c3"><svg aria-hidden="true" viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#14141f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M24 6l16 8v20l-16 8-16-8V14zM8 14l16 8 16-8M24 22v20"></path></svg></span><h3>Watch it pop</h3><p>Your card opens in 3D so you can see the fold and the pop-out rise. Turn it around, or play the animation.</p></div><div class="step"><span class="ico" style="background:#ff8fc2"><svg aria-hidden="true" viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#14141f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 16l18-8 18 8v20l-18 8-18-8zM6 16l18 8 18-8M24 24v20"></path></svg></span><h3>Order a print</h3><p>Pick a size, add an address and place the order. A print partner makes your card and posts it.</p></div></div>
+        <div class="steps"><div class="step"><span class="ico" style="background:#b9a7ff"><svg aria-hidden="true" viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#14141f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 10h36v22H24l-9 8v-8H6z"></path></svg></span><h3>Describe it</h3><p>Tell the designer who the card is for and what they love. It drafts the whole card, and you keep refining it in chat.</p></div><div class="step"><span class="ico" style="background:#7ee0c3"><svg aria-hidden="true" viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#14141f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M24 6l16 8v20l-16 8-16-8V14zM8 14l16 8 16-8M24 22v20"></path></svg></span><h3>Watch it pop</h3><p>Your card opens in 3D so you can see the fold and the pop-out rise. Turn it around, or play the animation.</p></div><div class="step"><span class="ico" style="background:#ff8fc2"><svg aria-hidden="true" viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#14141f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 16l18-8 18 8v20l-18 8-18-8zM6 16l18 8 18-8M24 24v20"></path></svg></span><h3>Order a kit</h3><p>Pick a size, add an address and place the order. A print partner posts you a kit: the printed card, pop-up pieces and an assembly guide. About 15 minutes to put together.</p></div></div>
       </section>
 
       <section class="band" id="hTemplates">
@@ -187,13 +187,17 @@
     <dialog id="checkout">
       <form method="dialog" id="checkoutForm">
         <header>
-          <h2>Order your cards</h2>
+          <h2>Order your pop-out card kit</h2>
           <button value="cancel" class="ghost" formnovalidate aria-label="Close">✕</button>
         </header>
         <div class="checkout-body">
           <div class="preview-col">
             <img id="orderPreview" alt="Your card" />
             <p class="small">Printed and posted by <b id="providerName">…</b>. Print files are made from your design automatically.</p>
+            <div class="assembly-note" role="note">
+              <b>Some assembly required</b>
+              <p>Your kit arrives as a printed folded card, a sheet of pop-up pieces to cut out, and a step-by-step assembly guide. It takes about 15 minutes with scissors and a glue stick. It is not a ready-made pop-up card.</p>
+            </div>
           </div>
           <div class="form-col">
             <fieldset>
@@ -226,6 +230,7 @@
                 </label>
               </div>
             </fieldset>
+            <label class="check"><input type="checkbox" id="ackAssembly" required /> I understand this is a kit and I need to cut, fold and glue the pop-up pieces myself.</label>
             <div class="quote" id="quote">Working out the price…</div>
             <p class="small">Prototype: payment and printing are simulated, nothing is charged or sent.</p>
             <button id="placeOrder" class="btn blue wide" value="default">Place order</button>
@@ -237,7 +242,7 @@
         <div class="done">🎉</div>
         <h2>Order placed</h2>
         <p>Order <b id="orderId"></b> is <span id="orderStatus"></span>.</p>
-        <p>In the live version the printer emails tracking when it ships.</p>
+        <p>Your kit includes the printed card, the pop-up sheet and an assembly guide. Remember: some assembly is required (about 15 minutes). In the live version the printer emails tracking when it ships.</p>
         <button class="btn blue" id="doneBtn">Back to designing</button>
       </div>
     </dialog>

@@ -25,7 +25,7 @@ async function createCheckout(req, env) {
   const reference = `PC-${Date.now().toString(36).toUpperCase()}`;
   const origin = new URL(req.url).origin;
   const files = {};
-  for (const k of ['outside', 'inside', 'popups']) {
+  for (const k of ['outside', 'inside', 'popups', 'instructions']) {
     const m = /^data:image\/png;base64,(.+)$/.exec(o.files?.[k] || '');
     if (!m) continue;
     const name = `${crypto.randomUUID()}.png`;
@@ -92,7 +92,7 @@ async function handleWebhook(req, env) {
   const prodigi = new ProdigiProvider({
     apiKey: env.PRODIGI_API_KEY,
     env: env.PRODIGI_ENV || 'sandbox',
-    skus: { 'popcard-5x7': env.PRODIGI_SKU_5X7, 'popcard-a5': env.PRODIGI_SKU_A5 },
+    skus: { 'popcard-5x7': env.PRODIGI_SKU_5X7, 'popcard-a5': env.PRODIGI_SKU_A5, sheet: env.PRODIGI_SKU_SHEET },
     assetUrl: (file) => `${new URL(req.url).origin}/files/${file}`,
   });
   const res = await prodigi.createOrder(order);

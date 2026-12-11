@@ -53,12 +53,12 @@ export function makePrintFiles(design) {
     }
   });
 
-  return { outside, inside, popups };
+  return { outside, inside, popups, instructions: makeInstructionSheet(design, pieces.length) };
 }
 
 /** One PNG showing all three sheets side by side, for download / proofing. */
 export function makeProofSheet(files) {
-  const list = [files.outside, files.inside, files.popups].filter(Boolean);
+  const list = [files.outside, files.inside, files.popups, files.instructions].filter(Boolean);
   const pad = 40;
   const w = list.reduce((s, c) => s + c.width + pad, pad);
   const h = Math.max(...list.map((c) => c.height)) + pad * 2;
@@ -92,4 +92,92 @@ function foldLine(ctx, x0, y0, x1, y1) {
   ctx.lineTo(x1, y1);
   ctx.stroke();
   ctx.restore();
+}
+
+/** A4 portrait assembly guide (150 dpi) mailed in the kit. Plain, high-contrast, printable in colour or mono. */
+export function makeInstructionSheet(design, pieceCount = 3) {
+  const W = 1240, H = 1754, M = 90;
+  return sheet(W, H, (ctx) => {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#14141f';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '800 76px "Baloo 2", system-ui, sans-serif';
+    ctx.fillText('Pop it up! Assembly guide', M, 150);
+    ctx.font = '500 34px "Baloo 2", system-ui, sans-serif';
+    ctx.fillText('Some assembly required: about 15 minutes. Take your time and it will pop!', M, 205);
+
+    // tools box
+    ctx.lineWidth = 5; ctx.fillStyle = '#ffd23f';
+    roundRect(ctx, M, 240, W - M * 2, 120, 22); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#14141f';
+    ctx.font = '800 32px "Baloo 2", system-ui, sans-serif';
+    ctx.fillText('You will need', M + 28, 288);
+    ctx.font = '500 32px "Baloo 2", system-ui, sans-serif';
+    ctx.fillText('Scissors or craft knife  •  Ruler  •  Glue stick or tape  •  Flat surface', M + 28, 336);
+
+    const steps = [
+      ['Fold the card', 'Fold your card along the dashed blue line on the printed card. Press the crease flat with a ruler.'],
+      ['Cut out the pop-up pieces', `Cut around the solid red outline of each of the ${pieceCount} pieces on the pop-up sheet. Cut off the red line.`],
+      ['Fold each piece', 'Fold every piece along its dashed blue lines (use a ruler edge) so it makes a Z shape: a top tab, a flat top, the picture face and a bottom tab.'],
+      ['Glue the pieces in', 'Open the card to a right angle. Glue the top tab of a piece under the lid and its bottom tab on the base, at the position printed beside it. Do the back piece first, then the middle, then the front.'],
+      ['Check and close', 'Close the card slowly. The pieces should fold flat and spring up when opened. If one catches, peel it and move it a few millimetres.'],
+    ];
+    let y = 430;
+    steps.forEach(([title, body], i) => {
+      ctx.fillStyle = '#2b50ff';
+      ctx.beginPath(); ctx.arc(M + 40, y + 6, 40, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 5; ctx.strokeStyle = '#14141f'; ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = '800 48px "Baloo 2", system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.fillText(String(i + 1), M + 40, y + 24); ctx.textAlign = 'left';
+      ctx.fillStyle = '#14141f';
+      ctx.font = '800 40px "Baloo 2", system-ui, sans-serif';
+      ctx.fillText(title, M + 110, y + 4);
+      ctx.font = '500 31px "Baloo 2", system-ui, sans-serif';
+      wrap(ctx, body, M + 110, y + 46, W - M * 2 - 120, 40);
+      y += 190;
+    });
+
+    // piece diagram
+    const dy = y + 10;
+    ctx.font = '800 34px "Baloo 2", system-ui, sans-serif';
+    ctx.fillText('Each piece, before gluing', M, dy);
+    const parts = [['glue tab', '#f1f1f1'], ['top (flat)', '#fff6e9'], ['picture face', '#ffd23f'], ['glue tab', '#f1f1f1']];
+    let x = M;
+    parts.forEach(([label, fill], i) => {
+      const w = i === 1 || i === 2 ? 220 : 120;
+      ctx.fillStyle = fill; ctx.lineWidth = 4; ctx.strokeStyle = '#e11d48';
+      ctx.fillRect(x, dy + 24, w, 100); ctx.strokeRect(x, dy + 24, w, 100);
+      ctx.fillStyle = '#14141f'; ctx.font = '500 26px "Baloo 2", system-ui, sans-serif';
+      ctx.fillText(label, x + 8, dy + 150);
+      if (i) { ctx.save(); ctx.setLineDash([14, 10]); ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, dy + 24); ctx.lineTo(x, dy + 124); ctx.stroke(); ctx.restore(); }
+      x += w;
+    });
+    ctx.fillStyle = '#14141f';
+    ctx.font = '500 28px "Baloo 2", system-ui, sans-serif';
+    ctx.fillText('Solid red = cut.  Dashed blue = fold.', x + 40, dy + 80);
+
+    ctx.font = '500 26px "Baloo 2", system-ui, sans-serif';
+    ctx.fillText('Small parts and sharp tools: keep away from young children. Need help? hello@popcard.art', M, H - 60);
+  });
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function wrap(ctx, text, x, y, maxW, lh) {
+  let line = '';
+  for (const word of text.split(' ')) {
+    const t = line ? line + ' ' + word : word;
+    if (ctx.measureText(t).width > maxW && line) { ctx.fillText(line, x, y); y += lh; line = word; } else line = t;
+  }
+  if (line) ctx.fillText(line, x, y);
 }
