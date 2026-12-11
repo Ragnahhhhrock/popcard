@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PopCard: design pop-out greeting cards in 3D</title>
+    <meta name="description" content="Design a pop-out greeting card by chatting. Pick a template, edit the words, watch it open in 3D, then order printed copies." />
+    <link rel="canonical" href="https://popcard.art/" />
+    <meta name="theme-color" content="#ffd23f" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PopCard" />
+    <meta property="og:title" content="PopCard: design pop-out greeting cards in 3D" />
+    <meta property="og:description" content="Design a pop-out greeting card by chatting. Pick a template, edit the words, watch it open in 3D, then order printed copies." />
+    <meta property="og:url" content="https://popcard.art/" />
+    <meta property="og:image" content="https://popcard.art/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A yellow pop-out birthday card opening to reveal a balloon scene, with the text Make a card that jumps out." />
+    <meta property="og:locale" content="en_AU" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PopCard: design pop-out greeting cards in 3D" />
+    <meta name="twitter:description" content="Design a pop-out greeting card by chatting. Pick a template, edit the words, watch it open in 3D, then order printed copies." />
+    <meta name="twitter:image" content="https://popcard.art/og-image.png" />
+    <meta name="twitter:image:alt" content="A yellow pop-out birthday card opening to reveal a balloon scene." />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://popcard.art/#site","url":"https://popcard.art/","name":"PopCard","description":"Design a pop-out greeting card by chatting. Pick a template, edit the words, watch it open in 3D, then order printed copies.","inLanguage":"en-AU"},{"@type":"WebApplication","name":"PopCard designer","url":"https://popcard.art/","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and WebGL","offers":{"@type":"Offer","price":"9.95","priceCurrency":"AUD"},"isPartOf":{"@id":"https://popcard.art/#site"}}]}</script>
+    <meta name="claude:search" content="A bold, sticker-style pop-out greeting card maker. Describe the card you want in a chat, pick from ready-made templates, edit the words, and watch it open in an animated 3D preview before ordering printed copies. Playful yellow, coral and blue look with thick outlines." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="home">
+      <header class="hbar">
+        <div class="logo">PopCard!</div>
+        <a href="#how" class="hlink">How it works</a>
+        <a href="#hTemplates" class="hlink">Templates</a>
+        <button class="btn blue" id="homeStart">Start designing</button>
+      </header>
+
+      <section class="hero">
+        <div class="hero-text">
+          <h1>Make a card that jumps out!</h1>
+          <form class="prompt" id="homeForm">
+            <label for="homePrompt">What card do you want to make?</label>
+            <div class="prompt-row">
+              <input id="homePrompt" autocomplete="off" placeholder="A birthday card for Sam, who loves cake" />
+              <button class="btn blue">Design it</button>
+            </div>
+            <div class="chipset" id="homeChips">
+              <button type="button">A get well soon card for Dad</button>
+              <button type="button">Christmas card for the whole family</button>
+              <button type="button">A thank-you card for my teacher</button>
+            </div>
+          </form>
+        </div>
+        <div class="hero-art"><div class="disc-lg"></div><svg role="img" aria-label="An open pop-out birthday card with balloons and a cake" viewBox="0 0 540 400" width="100%" style="position:relative;display:block;max-width:470px">
+<polygon points="70,210 470,210 530,335 10,335" fill="#ffe9a8" stroke="#14141f" stroke-width="4" stroke-linejoin="round"></polygon>
+<polygon points="105,28 435,28 470,210 70,210" fill="#ffffff" stroke="#14141f" stroke-width="4" stroke-linejoin="round"></polygon>
+<g fill="#ffd1e6"><circle cx="150" cy="60" r="7"></circle><circle cx="300" cy="50" r="7"></circle><circle cx="420" cy="80" r="7"></circle><circle cx="120" cy="140" r="7"></circle><circle cx="260" cy="120" r="7"></circle></g>
+<g stroke="#14141f" stroke-width="3" fill="none"><path d="M170,119 Q176,150 168,178"></path><path d="M225,89 Q219,130 226,172"></path><path d="M335,95 Q342,135 334,172"></path><path d="M385,125 Q379,150 386,178"></path></g>
+<g stroke="#14141f" stroke-width="4"><ellipse cx="170" cy="96" rx="22" ry="26" fill="#ff6b6b"></ellipse><ellipse cx="225" cy="66" rx="20" ry="24" fill="#2b50ff"></ellipse><ellipse cx="335" cy="72" rx="22" ry="26" fill="#b9a7ff"></ellipse><ellipse cx="385" cy="102" rx="20" ry="24" fill="#7ee0a0"></ellipse></g>
+<path d="M98,262 L92,190 Q150,160 215,182 T345,176 T450,188 L452,262 Z" fill="#7ee0c3" stroke="#14141f" stroke-width="4" stroke-linejoin="round"></path>
+<g stroke="#14141f" stroke-width="4" stroke-linejoin="round"><rect x="232" y="206" width="82" height="52" rx="9" fill="#ffb454"></rect><rect x="244" y="178" width="8" height="30" fill="#2b50ff"></rect><rect x="269" y="178" width="8" height="30" fill="#ff8fc2"></rect><rect x="294" y="178" width="8" height="30" fill="#ffd23f"></rect></g>
+<path d="M234,222 Q245,236 259,222 T287,222 T312,222 L312,212 Q312,208 306,208 L240,208 Q234,208 234,212 Z" fill="#ffffff" stroke="#14141f" stroke-width="3" stroke-linejoin="round"></path>
+<g fill="#ff6b6b" stroke="#14141f" stroke-width="3"><ellipse cx="248" cy="170" rx="5" ry="8"></ellipse><ellipse cx="273" cy="170" rx="5" ry="8"></ellipse><ellipse cx="298" cy="170" rx="5" ry="8"></ellipse></g>
+<g transform="translate(270 306) scale(1 0.9)" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="700"><text y="0" font-size="16" fill="#14141f">Wishing you a day full of laughter,</text><text y="20" font-size="16" fill="#14141f">cake and everything you love.</text><text y="44" font-size="15" fill="#c2185b">With love, Mal</text></g>
+</svg></div>
+      </section>
+
+      <section class="ticker" id="ticker" aria-label="Occasions"></section>
+
+      <section class="band" id="how">
+        <h2>Watch a card come to life</h2>
+        <div class="demo" id="demo" role="img" aria-label="Animated demo: you describe a card in the chat, and the card's words and colours change with every message, then you order a print.">
+          <div class="demo-bar"><i></i><i></i><i></i><span>PopCard</span></div>
+          <div class="demo-main">
+            <div class="d-chat">
+              <div class="d-log" id="dLog"></div>
+              <div class="d-input"><span id="dTyping"></span><b class="caret"></b><span class="d-send"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 20.5 21 12 3 3.5V10l12 2-12 2z"></path></svg></span></div>
+            </div>
+            <div class="d-stage">
+              <div class="demo-disc"></div>
+              <div class="d-empty" id="dEmpty">Your card appears here</div>
+              <div class="d-cover" id="dCover"><div class="cv-frame"><span class="cv-dot"></span><span class="cv-title" id="dTitle"></span></div><small>Cover</small></div>
+              <svg aria-hidden="true" viewBox="0 0 540 400" width="100%" style="position:relative;display:block;max-width:520px">
+<polygon points="70,210 470,210 530,335 10,335" style="fill:var(--base)" stroke="#14141f" stroke-width="4" stroke-linejoin="round"></polygon>
+<g class="lid"><polygon points="105,28 435,28 470,210 70,210" style="fill:var(--lid)" stroke="#14141f" stroke-width="4" stroke-linejoin="round"></polygon>
+<g fill="#ffd1e6"><circle cx="150" cy="60" r="7"></circle><circle cx="300" cy="50" r="7"></circle><circle cx="420" cy="80" r="7"></circle><circle cx="120" cy="140" r="7"></circle><circle cx="260" cy="120" r="7"></circle></g></g>
+<g class="bal"><g stroke="#14141f" stroke-width="3" fill="none"><path d="M170,119 Q176,150 168,178"></path><path d="M225,89 Q219,130 226,172"></path><path d="M335,95 Q342,135 334,172"></path><path d="M385,125 Q379,150 386,178"></path></g>
+<g stroke="#14141f" stroke-width="4"><ellipse cx="170" cy="96" rx="22" ry="26" style="fill:var(--b1)"></ellipse><ellipse cx="225" cy="66" rx="20" ry="24" style="fill:var(--b2)"></ellipse><ellipse cx="335" cy="72" rx="22" ry="26" style="fill:var(--b3)"></ellipse><ellipse cx="385" cy="102" rx="20" ry="24" style="fill:var(--b4)"></ellipse></g></g>
+<g class="hill"><path d="M98,262 L92,190 Q150,160 215,182 T345,176 T450,188 L452,262 Z" style="fill:var(--hill)" stroke="#14141f" stroke-width="4" stroke-linejoin="round"></path></g>
+<g class="cake"><g stroke="#14141f" stroke-width="4" stroke-linejoin="round"><rect x="232" y="206" width="82" height="52" rx="9" fill="#ffb454"></rect><rect x="244" y="178" width="8" height="30" fill="#2b50ff"></rect><rect x="269" y="178" width="8" height="30" fill="#ff8fc2"></rect><rect x="294" y="178" width="8" height="30" fill="#ffd23f"></rect></g>
+<path d="M234,222 Q245,236 259,222 T287,222 T312,222 L312,212 Q312,208 306,208 L240,208 Q234,208 234,212 Z" fill="#ffffff" stroke="#14141f" stroke-width="3" stroke-linejoin="round"></path>
+<g fill="#ff6b6b" stroke="#14141f" stroke-width="3"><ellipse cx="248" cy="170" rx="5" ry="8"></ellipse><ellipse cx="273" cy="170" rx="5" ry="8"></ellipse><ellipse cx="298" cy="170" rx="5" ry="8"></ellipse></g></g>
+<g class="msg"><rect class="hl" x="112" y="270" width="316" height="62" rx="10" fill="#ffd23f" opacity="0"></rect><g transform="translate(270 289) scale(1 0.9)" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="700"><text id="dL1" y="0" font-size="17" fill="#14141f"></text><text id="dL2" y="20" font-size="17" fill="#14141f"></text><text id="dSign" y="41" font-size="16" fill="#c2185b"></text></g></g>
+<g class="stars" fill="#ffd23f" stroke="#14141f" stroke-width="3" stroke-linejoin="round"><polygon points="140.0,50.0 143.2,57.6 151.4,58.3 145.1,63.7 147.1,71.7 140.0,67.4 132.9,71.7 134.9,63.7 128.6,58.3 136.8,57.6"></polygon><polygon points="285.0,31.0 288.4,39.3 297.4,40.0 290.6,45.8 292.6,54.5 285.0,49.9 277.4,54.5 279.4,45.8 272.6,40.0 281.6,39.3"></polygon><polygon points="415.0,51.0 417.9,58.0 425.5,58.6 419.7,63.5 421.5,70.9 415.0,67.0 408.5,70.9 410.3,63.5 404.5,58.6 412.1,58.0"></polygon><polygon points="118.0,125.0 120.6,131.4 127.5,131.9 122.3,136.4 123.9,143.1 118.0,139.5 112.1,143.1 113.7,136.4 108.5,131.9 115.4,131.4"></polygon><polygon points="270.0,117.0 272.9,124.0 280.5,124.6 274.7,129.5 276.5,136.9 270.0,132.9 263.5,136.9 265.3,129.5 259.5,124.6 267.1,124.0"></polygon><polygon points="405.0,140.0 407.6,146.4 414.5,146.9 409.3,151.4 410.9,158.1 405.0,154.5 399.1,158.1 400.7,151.4 395.5,146.9 402.4,146.4"></polygon></g></svg>
+              <div class="d-tag">Inside message</div>
+              <div class="d-toast" id="dToast"><svg aria-hidden="true" viewBox="0 0 48 48" width="28" height="28" fill="none" stroke="#14141f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 25l9 9 16-18"></path></svg>Order placed!</div>
+              <div class="confetti" id="dConf"></div>
+              <button type="button" class="btn blue big d-cta" id="dCta">Your turn: start creating</button>
+            </div>
+          </div>
+          <div class="demo-prog"><span id="demoProg"></span></div>
+        </div>
+        <div class="steps"><div class="step"><span class="ico" style="background:#b9a7ff"><svg aria-hidden="true" viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#14141f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 10h36v22H24l-9 8v-8H6z"></path></svg></span><h3>Describe it</h3><p>Tell the designer who the card is for and what they love. It drafts the whole card, and you keep refining it in chat.</p></div><div class="step"><span class="ico" style="background:#7ee0c3"><svg aria-hidden="true" viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#14141f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M24 6l16 8v20l-16 8-16-8V14zM8 14l16 8 16-8M24 22v20"></path></svg></span><h3>Watch it pop</h3><p>Your card opens in 3D so you can see the fold and the pop-out rise. Turn it around, or play the animation.</p></div><div class="step"><span class="ico" style="background:#ff8fc2"><svg aria-hidden="true" viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#14141f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 16l18-8 18 8v20l-18 8-18-8zM6 16l18 8 18-8M24 24v20"></path></svg></span><h3>Order a print</h3><p>Pick a size, add an address and place the order. A print partner makes your card and posts it.</p></div></div>
+      </section>
+
+      <section class="band" id="hTemplates">
+        <h2>Pick a start</h2>
+        <div class="homegrid" id="homeGrid"></div>
+      </section>
+
+      <section class="cta">
+        <h2>Your next card should jump out</h2>
+        <button class="btn blue big" id="ctaStart">Start designing</button>
+      </section>
+
+      <footer class="hfoot"><div class="logo-plain">PopCard!</div><a href="#how">How it works</a><a href="#hTemplates">Templates</a><span>Prototype build. Ordering is simulated.</span><a class="p30" href="https://30products30days.com" target="_blank" rel="noopener" aria-label="Part of 30 Products 30 Days"><b>★</b><span>Part of<br><strong>30 Products 30 Days</strong></span></a></footer>
+    </div>
+
+    <div id="app" hidden>
+      <header class="topbar">
+        <button class="logo" id="homeBtn" aria-label="PopCard home">PopCard!</button>
+        <button id="newBtn" class="linkbtn">New card</button>
+        <button id="orderBtn" class="btn blue">Order prints</button>
+      </header>
+
+      <main class="layout">
+        <aside class="rail" aria-label="Templates">
+          <div class="rail-title">Pick a start</div>
+          <div class="rail-list" id="gallery"></div>
+        </aside>
+
+        <section class="stage" aria-label="3D preview">
+          <div class="disc"></div>
+          <div id="viewport"></div>
+          <div class="controls">
+            <button id="closeBtn" class="pillbtn">Close</button>
+            <input id="angle" type="range" min="0" max="95" value="95" aria-label="Open the card" />
+            <button id="openBtn" class="pillbtn">Open</button>
+            <button id="playBtn" class="btn blue small">Animate</button>
+          </div>
+          <p class="hint">Drag to turn · scroll to zoom</p>
+        </section>
+
+        <section class="chat" aria-label="Design tools">
+          <div class="chat-head">Tell me your idea</div>
+          <div class="tabs" role="tablist">
+            <button role="tab" id="tabChat" aria-selected="true">Chat</button>
+            <button role="tab" id="tabText" aria-selected="false">Edit text</button>
+          </div>
+
+          <form class="pane textpane" id="paneText" role="tabpanel" hidden autocomplete="off">
+            <label>Cover title <input id="f_coverTitle" maxlength="40" /></label>
+            <label>Cover subtitle <input id="f_coverSubtitle" maxlength="50" /></label>
+            <label>Inside message <textarea id="f_message" rows="4" maxlength="160"></textarea></label>
+            <div class="row">
+              <label>Sign-off <input id="f_signoff" maxlength="30" /></label>
+              <label>From <input id="f_signature" maxlength="30" /></label>
+            </div>
+            <p class="small">Editing the cover closes the card so you can see it; the inside fields open it again.</p>
+          </form>
+
+          <div class="pane" id="paneChat" role="tabpanel">
+            <div class="log" id="log" aria-live="polite"></div>
+            <div class="chips" id="chips"></div>
+            <form class="composer" id="composer">
+              <label class="photo" title="Add a cover photo">
+                <input type="file" id="coverPhoto" accept="image/*" hidden />
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 5h3l2-2h6l2 2h3a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z"/></svg>
+                <span class="sr">Add cover photo</span>
+              </label>
+              <textarea id="input" rows="1" placeholder="Describe your card…" aria-label="Message"></textarea>
+              <button class="send btn blue" id="sendBtn" aria-label="Send">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg>
+              </button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="checkout">
+      <form method="dialog" id="checkoutForm">
+        <header>
+          <h2>Order your cards</h2>
+          <button value="cancel" class="ghost" formnovalidate aria-label="Close">✕</button>
+        </header>
+        <div class="checkout-body">
+          <div class="preview-col">
+            <img id="orderPreview" alt="Your card" />
+            <p class="small">Printed and posted by <b id="providerName">…</b>. Print files are made from your design automatically.</p>
+          </div>
+          <div class="form-col">
+            <fieldset>
+              <legend>Card</legend>
+              <label>Size <select id="product"></select></label>
+              <div class="row">
+                <label>Quantity <input id="quantity" type="number" min="1" max="500" value="1" /></label>
+                <label>Shipping <select id="shipping"></select></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Deliver to</legend>
+              <label>Full name <input name="name" required autocomplete="name" /></label>
+              <label>Email <input name="email" type="email" required autocomplete="email" /></label>
+              <label>Address <input name="line1" required autocomplete="address-line1" /></label>
+              <div class="row">
+                <label>City <input name="city" required autocomplete="address-level2" /></label>
+                <label>State <input name="state" autocomplete="address-level1" /></label>
+              </div>
+              <div class="row">
+                <label>Postcode <input name="postcode" required autocomplete="postal-code" /></label>
+                <label>Country
+                  <select name="countryCode" id="country" autocomplete="country">
+                    <option value="AU" selected>Australia</option>
+                    <option value="NZ">New Zealand</option>
+                    <option value="GB">United Kingdom</option>
+                    <option value="US">United States</option>
+                    <option value="CA">Canada</option>
+                  </select>
+                </label>
+              </div>
+            </fieldset>
+            <div class="quote" id="quote">Working out the price…</div>
+            <p class="small">Prototype: payment and printing are simulated, nothing is charged or sent.</p>
+            <button id="placeOrder" class="btn blue wide" value="default">Place order</button>
+            <p class="error" id="orderError"></p>
+          </div>
+        </div>
+      </form>
+      <div id="confirmation" hidden>
+        <div class="done">🎉</div>
+        <h2>Order placed</h2>
+        <p>Order <b id="orderId"></b> is <span id="orderStatus"></span>.</p>
+        <p>In the live version the printer emails tracking when it ships.</p>
+        <button class="btn blue" id="doneBtn">Back to designing</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
