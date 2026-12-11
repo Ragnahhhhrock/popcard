@@ -282,7 +282,7 @@ import { initDemo } from './demo.js';
     if (!form.reportValidity()) return;
     const btn = $('placeOrder');
     btn.disabled = true;
-    btn.textContent = 'Sending to the printer…';
+    btn.textContent = 'Sending request…';
     $('orderError').textContent = '';
     try {
       const files = makePrintFiles(design);
@@ -301,7 +301,7 @@ import { initDemo } from './demo.js';
       $('orderError').textContent = err.message;
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Place order';
+      btn.textContent = 'Request order';
     }
   });
   $('doneBtn').addEventListener('click', () => dialog.close());

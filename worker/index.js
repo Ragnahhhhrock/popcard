@@ -1,9 +1,13 @@
 // Cloudflare Worker. Static files are served by the assets binding; this only runs for /api/*.
-// Order flow (all OFF until STRIPE_SECRET_KEY is set; until then /api/* answers 404 and the app
-// uses its simulated order flow):
+// ORDER REQUESTS (default, no payment taken): POST /api/orders saves the order and print files to R2
+// and emails the owner (NOTIFY_TO secret) so they can arrange fulfilment and payment by hand.
+// The customer is told nothing is charged until they are contacted.
+//
+// STRIPE + PRODIGI (OFF until STRIPE_SECRET_KEY is set):
 //   POST /api/orders          saves print files + order to R2, creates a Stripe Checkout Session
 //   POST /api/stripe-webhook  on payment, sends the order to Prodigi (needs PRODIGI_API_KEY)
 //   GET  /files/<name>        serves print files from R2 so Prodigi can download them
+import { EmailMessage } from 'cloudflare:email';
 import { SHIPPING, CURRENCY, findProduct } from '../server/providers/catalog.js';
 import { ProdigiProvider } from '../server/providers/prodigi.js';
 
@@ -11,6 +15,79 @@ const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
 
 const ADDRESS = ['name', 'email', 'line1', 'city', 'postcode', 'countryCode'];
+
+const clean = (v, n = 200) => String(v ?? '').replace(/[\r\n]+/g, ' ').slice(0, n);
+
+// Saves the print files and the order to R2, returns the stored order.
+async function storeOrder(o, env, reference) {
+  const qty = Number(o.quantity);
+  if (!Number.isInteger(qty) || qty < 1 || qty > 500) throw Object.assign(new Error('Quantity must be 1–500'), { status: 400 });
+  const missing = ADDRESS.filter((k) => !String(o.address?.[k] || '').trim());
+  if (missing.length) throw Object.assign(new Error(`Missing address fields: ${missing.join(', ')}`), { status: 400 });
+  const product = findProduct(o.productId);
+  const files = {};
+  for (const k of ['outside', 'inside', 'popups', 'instructions']) {
+    const m = /^data:image\/png;base64,(.+)$/.exec(o.files?.[k] || '');
+    if (!m) continue;
+    const name = `${crypto.randomUUID()}.png`;
+    await env.ORDERS.put(`files/${name}`, Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0)), { httpMetadata: { contentType: 'image/png' } });
+    files[k] = name;
+  }
+  if (!files.outside) throw Object.assign(new Error('Print files missing'), { status: 400 });
+  const order = { reference, createdAt: new Date().toISOString(), productId: product.id, productName: product.name, quantity: qty, shippingMethod: o.shippingMethod || 'standard', address: o.address, design: o.design, files };
+  await env.ORDERS.put(`orders/${reference}.json`, JSON.stringify(order));
+  return order;
+}
+
+async function notifyOwner(order, env, origin) {
+  const to = env.NOTIFY_TO;
+  if (!to || !env.MAIL) throw new Error('Order notifications are not configured');
+  const a = order.address;
+  const body = [
+    `New PopCard order REQUEST ${order.reference} (no payment taken).`,
+    '',
+    `Product: ${order.productName}`,
+    `Quantity: ${order.quantity}`,
+    `Shipping: ${order.shippingMethod}`,
+    '',
+    'Customer:',
+    `  ${clean(a.name)} <${clean(a.email)}>`,
+    `  ${clean(a.line1)}${a.line2 ? ', ' + clean(a.line2) : ''}`,
+    `  ${clean(a.city)} ${clean(a.state)} ${clean(a.postcode)} ${clean(a.countryCode)}`,
+    '',
+    'Print files:',
+    ...Object.entries(order.files).map(([k, f]) => `  ${k}: ${origin}/files/${f}`),
+    '',
+    'Reminder: this is a pop-out KIT (printed card + pop-up sheet + assembly guide). The customer ticked that assembly is required.',
+    'Next: reply to the customer to confirm price and payment before making anything.',
+  ].join('\r\n');
+  const raw = [
+    'From: PopCard <hello@popcard.art>',
+    `To: ${to}`,
+    `Reply-To: ${clean(a.email)}`,
+    `Subject: New PopCard order request ${order.reference}`,
+    `Message-ID: <${crypto.randomUUID()}@popcard.art>`,
+    `Date: ${new Date().toUTCString()}`,
+    'MIME-Version: 1.0',
+    'Content-Type: text/plain; charset=utf-8',
+    '',
+    body,
+  ].join('\r\n');
+  await env.MAIL.send(new EmailMessage('hello@popcard.art', to, raw));
+}
+
+async function requestOrder(req, env) {
+  const o = await req.json();
+  const reference = `PC-${Date.now().toString(36).toUpperCase()}`;
+  const order = await storeOrder(o, env, reference);
+  try {
+    await notifyOwner(order, env, new URL(req.url).origin);
+  } catch (e) {
+    console.error('notify failed', e.message);
+    return json({ error: 'We could not submit your request. Please email hello@popcard.art and quote ' + reference }, 502);
+  }
+  return json({ id: reference, status: 'Requested' });
+}
 
 async function createCheckout(req, env) {
   const o = await req.json();
@@ -108,8 +185,9 @@ export default {
       url.hostname = url.hostname.slice(4);
       return Response.redirect(url.toString(), 301);
     }
-    if (req.method === 'POST' && pathname === '/api/orders' && env.STRIPE_SECRET_KEY) {
-      try { return await createCheckout(req, env); } catch (e) { return json({ error: e.message }, 400); }
+    if (req.method === 'POST' && pathname === '/api/orders') {
+      if (Number(req.headers.get('content-length') || 0) > 20 * 1024 * 1024) return json({ error: 'Payload too large' }, 413);
+      try { return await (env.STRIPE_SECRET_KEY ? createCheckout(req, env) : requestOrder(req, env)); } catch (e) { return json({ error: e.message }, e.status || 400); }
     }
     if (env.STRIPE_SECRET_KEY && req.method === 'POST' && pathname === '/api/stripe-webhook') {
       try { return await handleWebhook(req, env); } catch (e) { return json({ error: e.message }, 500); }

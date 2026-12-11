@@ -23,7 +23,12 @@ Cloudflare Workers with static assets (`wrangler.jsonc`). Pushing to `main` runs
 
 Repo secrets needed: `CLOUDFLARE_API_TOKEN` (Workers edit + zone DNS edit for popcard.art) and `CLOUDFLARE_ACCOUNT_ID`.
 
-## Payments and printing (off by default)
+## Orders (current behaviour: order requests, no payment)
+Checkout sends an order REQUEST. `POST /api/orders` saves the print files and order JSON to R2 (`popcard-orders`) and emails the owner through the Worker's `MAIL` send_email binding. Nothing is charged. The customer is told we will email to confirm price and payment first, then the owner arranges fulfilment by hand.
+
+Worker secret needed: `NOTIFY_TO` (the owner's inbox; must be a verified Email Routing destination; kept out of the public repo). Sender is hello@popcard.art. If the email fails the customer sees an error and is asked to email hello@popcard.art. No spam protection yet: add Cloudflare Turnstile before promoting the site.
+
+## Automated payments and printing (OFF)
 Flow: browser posts the order and PNG print files to `/api/orders` -> Worker stores them in R2 (`popcard-orders`) and creates a Stripe Checkout Session -> on `checkout.session.completed` the webhook `/api/stripe-webhook` sends the order to Prodigi (`ProdigiProvider`), which downloads the artwork from `/files/<name>`.
 
 Worker secrets (`npx wrangler secret put NAME`): `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (webhook endpoint `https://popcard.art/api/stripe-webhook`, event `checkout.session.completed`), `PRODIGI_API_KEY`, `PRODIGI_SKU_5X7`, `PRODIGI_SKU_A5`, `PRODIGI_SKU_SHEET` (a flat A4 print, used for the pop-up sheet and the assembly guide); optional `PRODIGI_ENV=live` (default sandbox). Without `STRIPE_SECRET_KEY` the app runs its simulated order flow. If the Prodigi key is missing, paid orders stay in R2 for manual fulfilment (the webhook returns 503 so Stripe retries).
