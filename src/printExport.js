@@ -24,15 +24,26 @@ export function makePrintFiles(design) {
     foldLine(ctx, 0, H, W, H);
   });
 
+  const popups = makePopupSheet(design, false);
+
+  return { outside, inside, popups, instructions: makeInstructionSheet(design, CARD.layers.length) };
+}
+
+
+export const MM_PER_UNIT = 135; // home-print scale: 1 card unit = 135 mm, so the folded card is 189 x 135 mm
+
+/** Pop-up pieces with cut lines (solid) and fold lines (dashed). horizontal = pieces side by side (landscape page). */
+export function makePopupSheet(design, horizontal = false) {
   const pieces = CARD.layers.map((L) => {
     const w = L.w * PX_PER_UNIT, tab = TAB * PX_PER_UNIT, a = L.a * PX_PER_UNIT, b = L.b * PX_PER_UNIT;
     return { L, w, h: tab + b + a + tab, tab, a, b };
   });
-  const gap = 60;
-  const popups = sheet(Math.max(...pieces.map((p) => p.w)) + gap * 2, pieces.reduce((s, p) => s + p.h + gap, gap), (ctx) => {
-    let y = gap;
+  const gap = 60, top = 80;
+  const totalW = horizontal ? pieces.reduce((s, p) => s + p.w + gap, gap) : Math.max(...pieces.map((p) => p.w)) + gap * 2;
+  const totalH = horizontal ? Math.max(...pieces.map((p) => p.h)) + gap + top : pieces.reduce((s, p) => s + p.h + gap, gap);
+  return sheet(totalW, totalH, (ctx) => {
+    let x = gap, y = horizontal ? top : gap;
     for (const p of pieces) {
-      const x = gap;
       // glue tab (lid) | top face | front face (art) | glue tab (base)
       ctx.fillStyle = '#f1f1f1';
       ctx.fillRect(x, y, p.w, p.tab);
@@ -46,14 +57,14 @@ export function makePrintFiles(design) {
       foldLine(ctx, x, y + p.tab, x + p.w, y + p.tab);
       foldLine(ctx, x, y + p.tab + p.b, x + p.w, y + p.tab + p.b);
       foldLine(ctx, x, y + p.tab + p.b + p.a, x + p.w, y + p.tab + p.b + p.a);
-      ctx.fillStyle = '#888';
+      ctx.fillStyle = '#666';
       ctx.font = '22px sans-serif';
-      ctx.fillText(`${p.L.name} · glue top tab to lid ${Math.round(p.L.a * 100)}% up, bottom tab to base ${Math.round(p.L.b * 100)}% out`, x, y - 14);
-      y += p.h + gap;
+      const mm = (u) => Math.round(u * MM_PER_UNIT);
+      ctx.fillText(`${p.L.name}  (distances from the spine)`, x, y - 40);
+      ctx.fillText(`top tab to lid: ${mm(p.L.a)} mm   bottom tab to base: ${mm(p.L.b)} mm`, x, y - 14);
+      if (horizontal) x += p.w + gap; else y += p.h + gap;
     }
   });
-
-  return { outside, inside, popups, instructions: makeInstructionSheet(design, pieces.length) };
 }
 
 /** One PNG showing all three sheets side by side, for download / proofing. */
@@ -94,72 +105,78 @@ function foldLine(ctx, x0, y0, x1, y1) {
   ctx.restore();
 }
 
-/** A4 portrait assembly guide (150 dpi) mailed in the kit. Plain, high-contrast, printable in colour or mono. */
-export function makeInstructionSheet(design, pieceCount = 3) {
+/** A4 portrait guide (150 dpi) for printing and making the card at home. High-contrast, prints fine in mono. */
+export function makeInstructionSheet(design, pieceCount = 2) {
   const W = 1240, H = 1754, M = 90;
+  const font = (w, px) => `${w} ${px}px "Baloo 2", system-ui, sans-serif`;
   return sheet(W, H, (ctx) => {
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#14141f';
-    ctx.textBaseline = 'alphabetic';
-    ctx.font = '800 76px "Baloo 2", system-ui, sans-serif';
-    ctx.fillText('Pop it up! Assembly guide', M, 150);
-    ctx.font = '500 34px "Baloo 2", system-ui, sans-serif';
-    ctx.fillText('Some assembly required: about 15 minutes. Take your time and it will pop!', M, 205);
+    ctx.font = font(800, 76);
+    ctx.fillText('Make your pop-out card', M, 150);
+    ctx.font = font(500, 34);
+    ctx.fillText('Print, cut, fold, glue. About 20 minutes. Take your time and it will pop!', M, 205);
 
-    // tools box
+    // print settings box
     ctx.lineWidth = 5; ctx.fillStyle = '#ffd23f';
-    roundRect(ctx, M, 240, W - M * 2, 120, 22); ctx.fill(); ctx.stroke();
+    roundRect(ctx, M, 240, W - M * 2, 250, 22); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#14141f';
-    ctx.font = '800 32px "Baloo 2", system-ui, sans-serif';
-    ctx.fillText('You will need', M + 28, 288);
-    ctx.font = '500 32px "Baloo 2", system-ui, sans-serif';
-    ctx.fillText('Scissors or craft knife  •  Ruler  •  Glue stick or tape  •  Flat surface', M + 28, 336);
+    ctx.font = font(800, 34);
+    ctx.fillText('Print settings (important)', M + 28, 292);
+    ctx.font = font(500, 31);
+    [
+      'Paper: A4, ideally 160 to 200 gsm card stock (plain paper works too).',
+      'Scale: print at 100% or "Actual size". Do not "fit to page".',
+      'Pages 2 and 3 go back to back: double-sided, flip on the LONG edge.',
+      'No duplex? Print page 2, glue page 3 to its back with the fold lines lined up.',
+    ].forEach((t, i) => ctx.fillText('•  ' + t, M + 28, 340 + i * 38));
+
+    ctx.font = font(800, 32);
+    ctx.fillText('You will need: scissors or craft knife, ruler, glue stick or tape, a flat surface.', M, 540);
 
     const steps = [
-      ['Fold the card', 'Fold your card along the dashed blue line on the printed card. Press the crease flat with a ruler.'],
-      ['Cut out the pop-up pieces', `Cut around the solid red outline of each of the ${pieceCount} pieces on the pop-up sheet. Cut off the red line.`],
-      ['Fold each piece', 'Fold every piece along its dashed blue lines (use a ruler edge) so it makes a Z shape: a top tab, a flat top, the picture face and a bottom tab.'],
-      ['Glue the pieces in', 'Open the card to a right angle. Glue the top tab of a piece under the lid and its bottom tab on the base, at the position printed beside it. Do the back piece first, then the middle, then the front.'],
-      ['Check and close', 'Close the card slowly. The pieces should fold flat and spring up when opened. If one catches, peel it and move it a few millimetres.'],
+      ['Cut out the card', 'Cut round the outside of pages 2 and 3 (one sheet, printed both sides). Fold it in half along the dashed blue line, art facing out.'],
+      ['Cut the pop-up pieces', `On page 4 cut round the solid red outline of each of the ${pieceCount} pieces. Cut off the red line.`],
+      ['Fold each piece', 'Fold every piece along its dashed blue lines (use a ruler edge) into a Z: top tab, flat top, picture face, bottom tab.'],
+      ['Glue the pieces in', 'Open the card to a right angle. Glue each top tab under the lid and each bottom tab onto the base, at the distances from the spine printed above each piece. Back piece first.'],
+      ['Check and close', 'Close the card slowly. The pieces fold flat and spring up when opened. If one catches, peel it and move it a few millimetres.'],
     ];
-    let y = 430;
+    let y = 600;
     steps.forEach(([title, body], i) => {
       ctx.fillStyle = '#2b50ff';
       ctx.beginPath(); ctx.arc(M + 40, y + 6, 40, 0, Math.PI * 2); ctx.fill();
       ctx.lineWidth = 5; ctx.strokeStyle = '#14141f'; ctx.stroke();
       ctx.fillStyle = '#fff';
-      ctx.font = '800 48px "Baloo 2", system-ui, sans-serif';
+      ctx.font = font(800, 48);
       ctx.textAlign = 'center'; ctx.fillText(String(i + 1), M + 40, y + 24); ctx.textAlign = 'left';
       ctx.fillStyle = '#14141f';
-      ctx.font = '800 40px "Baloo 2", system-ui, sans-serif';
+      ctx.font = font(800, 40);
       ctx.fillText(title, M + 110, y + 4);
-      ctx.font = '500 31px "Baloo 2", system-ui, sans-serif';
+      ctx.font = font(500, 31);
       wrap(ctx, body, M + 110, y + 46, W - M * 2 - 120, 40);
-      y += 190;
+      y += 172;
     });
 
     // piece diagram
-    const dy = y + 10;
-    ctx.font = '800 34px "Baloo 2", system-ui, sans-serif';
-    ctx.fillText('Each piece, before gluing', M, dy);
-    const parts = [['glue tab', '#f1f1f1'], ['top (flat)', '#fff6e9'], ['picture face', '#ffd23f'], ['glue tab', '#f1f1f1']];
+    ctx.font = font(800, 34);
+    ctx.fillText('Each piece, before gluing', M, y + 10);
+    const parts = [['glue tab', '#f1f1f1', 120], ['top (flat)', '#fff6e9', 220], ['picture face', '#ffd23f', 220], ['glue tab', '#f1f1f1', 120]];
     let x = M;
-    parts.forEach(([label, fill], i) => {
-      const w = i === 1 || i === 2 ? 220 : 120;
+    parts.forEach(([label, fill, w], i) => {
       ctx.fillStyle = fill; ctx.lineWidth = 4; ctx.strokeStyle = '#e11d48';
-      ctx.fillRect(x, dy + 24, w, 100); ctx.strokeRect(x, dy + 24, w, 100);
-      ctx.fillStyle = '#14141f'; ctx.font = '500 26px "Baloo 2", system-ui, sans-serif';
-      ctx.fillText(label, x + 8, dy + 150);
-      if (i) { ctx.save(); ctx.setLineDash([14, 10]); ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, dy + 24); ctx.lineTo(x, dy + 124); ctx.stroke(); ctx.restore(); }
+      ctx.fillRect(x, y + 34, w, 90); ctx.strokeRect(x, y + 34, w, 90);
+      ctx.fillStyle = '#14141f'; ctx.font = font(500, 26);
+      ctx.fillText(label, x + 8, y + 156);
+      if (i) { ctx.save(); ctx.setLineDash([14, 10]); ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, y + 34); ctx.lineTo(x, y + 124); ctx.stroke(); ctx.restore(); }
       x += w;
     });
     ctx.fillStyle = '#14141f';
-    ctx.font = '500 28px "Baloo 2", system-ui, sans-serif';
-    ctx.fillText('Solid red = cut.  Dashed blue = fold.', x + 40, dy + 80);
+    ctx.font = font(500, 28);
+    ctx.fillText('Solid red = cut.  Dashed blue = fold.', x + 40, y + 90);
 
-    ctx.font = '500 26px "Baloo 2", system-ui, sans-serif';
-    ctx.fillText('Small parts and sharp tools: keep away from young children. Need help? hello@popcard.art', M, H - 60);
+    ctx.font = font(500, 24);
+    ctx.fillText('Sharp tools and small parts: keep away from young children. For personal use. Questions? hello@popcard.art', M, H - 50);
   });
 }
 

@@ -2,8 +2,8 @@ import './style.css';
 import { CardScene } from './cardScene.js';
 import { designFromOccasion, OCCASIONS } from './templates.js';
 import { renderFace } from './textures.js';
-import { makePrintFiles } from './printExport.js';
-import { getProducts, getQuote, placeOrder } from './order/client.js';
+import { buildDesignPdf } from './download.js';
+import { priceLabel } from './pricing.js';
 import { Designer } from './chat.js';
 import { initDemo } from './demo.js';
 
@@ -220,91 +220,130 @@ import { initDemo } from './demo.js';
     angle.value = 0;
   }
 
-  // ---------- checkout ----------
+  // ---------- buy and download ----------
 
   const dialog = $('checkout');
-  const form = $('checkoutForm');
-  let catalog;
-  let quoteSeq = 0;
+  const PAID = 'popcard:paid'; // { session, hash } for the design that was paid for
+  const PENDING = 'popcard:pending'; // design (with cover photo) kept across the Stripe redirect
+  $('priceTag').textContent = priceLabel();
+  $('placeOrder').textContent = `Pay ${priceLabel()} and download`;
+  $('orderBtn').textContent = 'Download PDF';
 
-  function fillProducts() {
-    const list = catalog.products;
-    $('product').innerHTML = list.map((p) => `<option value="${p.id}">${p.name} · $${p.basePrice.toFixed(2)}</option>`).join('');
+  const hashOf = (d) => {
+    const { coverPhoto, ...rest } = d;
+    const s = JSON.stringify({ ...rest, photo: coverPhoto ? `${coverPhoto.naturalWidth}x${coverPhoto.naturalHeight}` : '' });
+    let x = 5381;
+    for (let i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0;
+    return String(x);
+  };
+
+  function photoToDataUrl(img) {
+    const k = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k);
+    c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.85);
   }
 
-  $('orderBtn').addEventListener('click', async () => {
+  function stashDesign() {
+    const { coverPhoto, ...rest } = design;
+    const data = { design: rest, photo: null, hash: hashOf(design) };
+    try { if (coverPhoto) data.photo = photoToDataUrl(coverPhoto); } catch { /* skip photo */ }
+    try { sessionStorage.setItem(PENDING, JSON.stringify(data)); } catch {
+      data.photo = null;
+      try { sessionStorage.setItem(PENDING, JSON.stringify(data)); } catch { /* storage full: design still in localStorage */ }
+    }
+  }
+
+  function savePdf() {
+    const blob = buildDesignPdf(design);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'popcard-pop-out-card.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+
+  const readPaid = () => { try { return JSON.parse(localStorage.getItem(PAID) || 'null'); } catch { return null; } };
+
+  async function isPaid(session) {
+    const r = await fetch(`/api/verify?session=${encodeURIComponent(session)}`);
+    return r.ok && (await r.json()).paid === true;
+  }
+
+  function openDialog(done) {
     setPlay(false);
     view.setAngle(95, false);
     requestAnimationFrame(() => { $('orderPreview').src = view.snapshot(); });
-    form.hidden = false;
-    $('confirmation').hidden = true;
+    $('checkoutForm').hidden = done;
+    $('confirmation').hidden = !done;
     $('orderError').textContent = '';
-    dialog.showModal();
-    if (!catalog) {
-      catalog = await getProducts();
-      $('shipping').innerHTML = Object.entries(catalog.shipping).map(([k, s]) => `<option value="${k}">${s.label}</option>`).join('');
-      $('providerName').textContent = catalog.provider;
-    }
-    fillProducts();
-    updateQuote();
-  });
-
-  function orderFields() {
-    const { name, email, line1, city, state, postcode, countryCode } = Object.fromEntries(new FormData(form));
-    return {
-      productId: $('product').value,
-      quantity: Number($('quantity').value),
-      shippingMethod: $('shipping').value,
-      address: { name, email, line1, city, state, postcode, countryCode },
-    };
+    if (!dialog.open) dialog.showModal();
   }
 
-  async function updateQuote() {
-    const seq = ++quoteSeq;
-    const box = $('quote');
-    try {
-      const q = await getQuote(orderFields());
-      if (seq !== quoteSeq) return;
-      const money = (n) => `$${n.toFixed(2)} ${q.currency}`;
-      box.innerHTML = `
-        <div class="line"><span>Cards</span><span>${money(q.items)}</span></div>
-        <div class="line"><span>Shipping</span><span>${money(q.shipping)}</span></div>
-        <div class="line total"><span>Total</span><span>${money(q.total)}</span></div>`;
-    } catch (e) {
-      if (seq === quoteSeq) box.textContent = e.message;
-    }
-  }
-  for (const id of ['product', 'quantity', 'shipping', 'country']) $(id).addEventListener('change', updateQuote);
+  $('orderBtn').addEventListener('click', () => openDialog(false));
 
-  form.addEventListener('submit', async (e) => {
+  $('checkoutForm').addEventListener('submit', async (e) => {
     if (e.submitter?.value === 'cancel') return;
     e.preventDefault();
-    if (!form.reportValidity()) return;
     const btn = $('placeOrder');
     btn.disabled = true;
-    btn.textContent = 'Sending request…';
     $('orderError').textContent = '';
     try {
-      const files = makePrintFiles(design);
-      const { coverPhoto, ...rest } = design;
-      const res = await placeOrder({
-        ...orderFields(),
-        design: { ...rest, hasCoverPhoto: !!coverPhoto },
-        files: Object.fromEntries(Object.entries(files).map(([k, c]) => [k, c.toDataURL('image/png')])),
-      });
-      if (res.checkoutUrl) { location.href = res.checkoutUrl; return; }
-      $('orderId').textContent = res.id;
-      $('orderStatus').textContent = String(res.status).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
-      form.hidden = true;
-      $('confirmation').hidden = false;
+      const paid = readPaid();
+      if (paid && paid.hash === hashOf(design) && (await isPaid(paid.session))) {
+        savePdf();
+        $('checkoutForm').hidden = true;
+        $('confirmation').hidden = false;
+        return;
+      }
+      stashDesign();
+      const res = await fetch('/api/checkout', { method: 'POST' });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.url) throw new Error(body.error || 'Could not start the payment. Please try again.');
+      location.href = body.url;
     } catch (err) {
       $('orderError').textContent = err.message;
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Request order';
     }
   });
+
+  $('downloadAgain').addEventListener('click', savePdf);
   $('doneBtn').addEventListener('click', () => dialog.close());
+
+  // Back from Stripe: restore the design, check the payment with the server, then download.
+  async function handleReturn() {
+    const params = new URLSearchParams(location.search);
+    const session = params.get('paid');
+    if (!session && !params.has('cancelled')) return;
+    history.replaceState(null, '', location.pathname);
+    showApp();
+    if (!session) return;
+    try {
+      const pending = JSON.parse(sessionStorage.getItem(PENDING) || 'null');
+      if (pending) {
+        Object.assign(design, pending.design, { coverPhoto: null });
+        if (pending.photo) {
+          const img = new Image();
+          await new Promise((ok) => { img.onload = ok; img.onerror = ok; img.src = pending.photo; });
+          if (img.naturalWidth) design.coverPhoto = img;
+        }
+        refresh();
+      }
+      if (!(await isPaid(session))) { openDialog(false); $('orderError').textContent = 'We could not confirm that payment yet. If you were charged, email hello@popcard.art.'; return; }
+      localStorage.setItem(PAID, JSON.stringify({ session, hash: hashOf(design) }));
+      sessionStorage.removeItem(PENDING);
+      openDialog(true);
+      savePdf();
+    } catch {
+      openDialog(false);
+      $('orderError').textContent = 'Something went wrong confirming your payment. If you were charged, email hello@popcard.art.';
+    }
+  }
 
   $('newBtn').addEventListener('click', () => {
     Object.assign(design, designFromOccasion('birthday'));
@@ -375,4 +414,5 @@ import { initDemo } from './demo.js';
   view.setAngle(0, false);
   if (previous.some((m) => m.role === 'user')) showApp();
   setTimeout(() => view.setAngle(95), 500);
+  handleReturn();
 }

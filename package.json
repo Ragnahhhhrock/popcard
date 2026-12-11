@@ -3,10 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Design, preview in animated 3D, and order custom pop-out greeting cards.",
+  "description": "Design a pop-out greeting card by chatting, preview it in 3D, and download a print-at-home PDF.",
   "scripts": {
     "dev": "vite",
-    "server": "node server/index.js",
     "build": "vite build && node scripts/inline.mjs",
     "preview": "vite preview",
     "test": "node --test",
