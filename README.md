@@ -23,7 +23,11 @@ Cloudflare Workers with static assets (`wrangler.jsonc`). Pushing to `main` runs
 
 Repo secrets needed: `CLOUDFLARE_API_TOKEN` (Workers edit + zone DNS edit for popcard.art) and `CLOUDFLARE_ACCOUNT_ID`.
 
-## Payments (Stripe, off by default)
-`worker/index.js` creates a Stripe Checkout Session for `POST /api/orders` once the `STRIPE_SECRET_KEY` Worker secret exists (`npx wrangler secret put STRIPE_SECRET_KEY`). Without it the app runs its simulated order flow. Do not enable it until a fulfilment partner is wired in and print files are stored (R2) and linked to the session; today the Checkout flow takes payment but does not send files to a printer.
+## Payments and printing (off by default)
+Flow: browser posts the order and PNG print files to `/api/orders` -> Worker stores them in R2 (`popcard-orders`) and creates a Stripe Checkout Session -> on `checkout.session.completed` the webhook `/api/stripe-webhook` sends the order to Prodigi (`ProdigiProvider`), which downloads the artwork from `/files/<name>`.
+
+Worker secrets (`npx wrangler secret put NAME`): `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (webhook endpoint `https://popcard.art/api/stripe-webhook`, event `checkout.session.completed`), `PRODIGI_API_KEY`, `PRODIGI_SKU_5X7`, `PRODIGI_SKU_A5`; optional `PRODIGI_ENV=live` (default sandbox). Without `STRIPE_SECRET_KEY` the app runs its simulated order flow. If the Prodigi key is missing, paid orders stay in R2 for manual fulfilment (the webhook returns 503 so Stripe retries).
+
+Prodigi prints flat/folded cards only. The pop-up layers are stored as `files.popups` for a die-cut partner or manual kit. Verify the SKU and print-area layout in Prodigi sandbox before going live.
 
 See `DESIGN.md` for the design system.
