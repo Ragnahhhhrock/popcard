@@ -1,5 +1,5 @@
-// Single source of truth for the price (used by the page and the Worker). AUD, GST inclusive.
-export const PRICE_CENTS = 595;
+// The design download is free. The "buy me a coffee" tip is a one-off A$5 Stripe payment.
+export const DONATION_CENTS = 500;
 export const CURRENCY = 'aud';
-export const PRODUCT_NAME = 'PopCard: pop-out card design (print-at-home PDF)';
-export const priceLabel = () => `A$${(PRICE_CENTS / 100).toFixed(2)}`;
+export const DONATION_NAME = 'Buy me a coffee (PopCard tip)';
+export const donationLabel = () => `A$${(DONATION_CENTS / 100).toFixed(0)}`;

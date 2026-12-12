@@ -3,7 +3,6 @@ import { CardScene } from './cardScene.js';
 import { designFromOccasion, OCCASIONS } from './templates.js';
 import { renderFace } from './textures.js';
 import { buildDesignPdf } from './download.js';
-import { priceLabel } from './pricing.js';
 import { track, trackOnce, ITEM, VALUE } from './analytics.js';
 import { Designer } from './chat.js';
 import { initDemo } from './demo.js';
@@ -224,41 +223,10 @@ import { initDemo } from './demo.js';
     angle.value = 0;
   }
 
-  // ---------- buy and download ----------
+  // ---------- free download + optional coffee tip ----------
 
   const dialog = $('checkout');
-  const PAID = 'popcard:paid'; // { session, hash } for the design that was paid for
-  const PENDING = 'popcard:pending'; // design (with cover photo) kept across the Stripe redirect
-  $('priceTag').textContent = priceLabel();
-  $('placeOrder').textContent = `Pay ${priceLabel()} and download`;
   $('orderBtn').textContent = 'Download PDF';
-
-  const hashOf = (d) => {
-    const { coverPhoto, ...rest } = d;
-    const s = JSON.stringify({ ...rest, photo: coverPhoto ? `${coverPhoto.naturalWidth}x${coverPhoto.naturalHeight}` : '' });
-    let x = 5381;
-    for (let i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0;
-    return String(x);
-  };
-
-  function photoToDataUrl(img) {
-    const k = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
-    const c = document.createElement('canvas');
-    c.width = Math.round(img.naturalWidth * k);
-    c.height = Math.round(img.naturalHeight * k);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    return c.toDataURL('image/jpeg', 0.85);
-  }
-
-  function stashDesign() {
-    const { coverPhoto, ...rest } = design;
-    const data = { design: rest, photo: null, hash: hashOf(design) };
-    try { if (coverPhoto) data.photo = photoToDataUrl(coverPhoto); } catch { /* skip photo */ }
-    try { sessionStorage.setItem(PENDING, JSON.stringify(data)); } catch {
-      data.photo = null;
-      try { sessionStorage.setItem(PENDING, JSON.stringify(data)); } catch { /* storage full: design still in localStorage */ }
-    }
-  }
 
   function savePdf() {
     const blob = buildDesignPdf(design);
@@ -271,89 +239,67 @@ import { initDemo } from './demo.js';
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   }
 
-  const readPaid = () => { try { return JSON.parse(localStorage.getItem(PAID) || 'null'); } catch { return null; } };
-
-  async function isPaid(session) {
-    const r = await fetch(`/api/verify?session=${encodeURIComponent(session)}`);
-    return r.ok && (await r.json()).paid === true;
-  }
-
   function openDialog(done) {
-    if (!done) track('view_item', { currency: 'AUD', value: VALUE, items: [ITEM] });
+    if (!done) track('view_item', { item_id: 'popcard-design-pdf', value: 0, currency: 'AUD' });
     setPlay(false);
     view.setAngle(95, false);
     requestAnimationFrame(() => { $('orderPreview').src = view.snapshot(); });
     $('checkoutForm').hidden = done;
     $('confirmation').hidden = !done;
     $('orderError').textContent = '';
+    $('coffeeError').textContent = '';
     if (!dialog.open) dialog.showModal();
   }
 
   $('orderBtn').addEventListener('click', () => openDialog(false));
 
-  $('checkoutForm').addEventListener('submit', async (e) => {
+  $('checkoutForm').addEventListener('submit', (e) => {
     if (e.submitter?.value === 'cancel') return;
     e.preventDefault();
-    const btn = $('placeOrder');
-    btn.disabled = true;
-    $('orderError').textContent = '';
     try {
-      const paid = readPaid();
-      if (paid && paid.hash === hashOf(design) && (await isPaid(paid.session))) {
-        track('pdf_download', { method: 'redownload' });
-        savePdf();
-        $('checkoutForm').hidden = true;
-        $('confirmation').hidden = false;
-        return;
-      }
-      stashDesign();
-      track('begin_checkout', { currency: 'AUD', value: VALUE, items: [ITEM] });
-      const res = await fetch('/api/checkout', { method: 'POST' });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok || !body.url) throw new Error(body.error || 'Could not start the payment. Please try again.');
-      location.href = body.url;
-    } catch (err) {
-      track('checkout_error');
-      $('orderError').textContent = err.message;
-    } finally {
-      btn.disabled = false;
+      savePdf();
+      track('pdf_download', { method: 'free' });
+      $('checkoutForm').hidden = true;
+      $('confirmation').hidden = false;
+    } catch {
+      $('orderError').textContent = 'Sorry, we could not build the PDF. Please try again.';
     }
   });
 
   $('downloadAgain').addEventListener('click', () => { track('pdf_download', { method: 'download_again' }); savePdf(); });
   $('doneBtn').addEventListener('click', () => dialog.close());
 
-  // Back from Stripe: restore the design, check the payment with the server, then download.
-  async function handleReturn() {
-    const params = new URLSearchParams(location.search);
-    const session = params.get('paid');
-    if (!session && !params.has('cancelled')) return;
-    history.replaceState(null, '', location.pathname);
-    showApp();
-    if (!session) { track('checkout_cancelled'); return; }
+  async function coffee(source, errEl) {
+    track('begin_checkout', { currency: 'AUD', value: VALUE, items: [ITEM], source });
     try {
-      const pending = JSON.parse(sessionStorage.getItem(PENDING) || 'null');
-      if (pending) {
-        Object.assign(design, pending.design, { coverPhoto: null });
-        if (pending.photo) {
-          const img = new Image();
-          await new Promise((ok) => { img.onload = ok; img.onerror = ok; img.src = pending.photo; });
-          if (img.naturalWidth) design.coverPhoto = img;
-        }
-        refresh();
-      }
-      if (!(await isPaid(session))) { openDialog(false); $('orderError').textContent = 'We could not confirm that payment yet. If you were charged, email hello@popcard.art.'; return; }
-      const firstTime = readPaid()?.session !== session;
-      localStorage.setItem(PAID, JSON.stringify({ session, hash: hashOf(design) }));
-      if (firstTime) track('purchase', { transaction_id: session, currency: 'AUD', value: VALUE, items: [ITEM] });
-      track('pdf_download', { method: 'after_purchase' });
-      sessionStorage.removeItem(PENDING);
-      openDialog(true);
-      savePdf();
-    } catch {
-      openDialog(false);
-      $('orderError').textContent = 'Something went wrong confirming your payment. If you were charged, email hello@popcard.art.';
+      const res = await fetch('/api/donate', { method: 'POST' });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.url) throw new Error(body.error || 'Could not start the payment. Please try again.');
+      location.href = body.url;
+    } catch (err) {
+      track('checkout_error', { source });
+      if (errEl) errEl.textContent = err.message; else alert(err.message);
     }
+  }
+  $('coffeeBtn').addEventListener('click', () => coffee('footer'));
+  $('coffeeBtn2').addEventListener('click', () => coffee('dialog', $('coffeeError')));
+
+  // Back from Stripe after a tip: ask the server whether it was paid, then say thanks.
+  async function handleReturn() {
+    const session = new URLSearchParams(location.search).get('thanks');
+    if (!session) return;
+    history.replaceState(null, '', location.pathname);
+    try {
+      const r = await fetch(`/api/verify?session=${encodeURIComponent(session)}`);
+      if (r.ok && (await r.json()).paid === true) {
+        track('purchase', { transaction_id: session, currency: 'AUD', value: VALUE, items: [ITEM] });
+        const t = document.createElement('div');
+        t.className = 'thanks-toast';
+        t.textContent = '☕ Thank you so much! That really helps.';
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 6000);
+      }
+    } catch { /* thanks is a nicety; ignore failures */ }
   }
 
   $('newBtn').addEventListener('click', () => {

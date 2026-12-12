@@ -3,19 +3,18 @@
 Design a pop-out greeting card by chatting, preview it opening in animated 3D, then pay once and download a print-at-home PDF to cut, fold and glue yourself. Live at https://popcard.art.
 
 ## Product
-- Free: chat design, templates, text editing, animated 3D preview.
-- Paid (A$5.95, GST inclusive, set in `src/pricing.js`): a 4-page A4 PDF built in the browser: (1) print settings and assembly guide, (2) outside and (3) inside of the card, printed back to back, (4) the pop-up pieces with cut lines (solid red) and fold lines (dashed blue) and glue distances in mm. Folded card is 189 x 135 mm.
-- It is a make-it-yourself design, not a shipped product. Say so wherever it is sold.
+- Free: chat design, templates, text editing, animated 3D preview, and the print-at-home PDF download.
+- The PDF is 4 A4 pages built in the browser: (1) print settings and assembly guide, (2) outside and (3) inside of the card, printed back to back, (4) the pop-up pieces with cut lines (solid red), fold lines (dashed blue) and glue distances in mm. Folded card is 189 x 135 mm.
+- Optional "buy me a coffee" tip: A$5 one-off via Stripe Checkout (`src/pricing.js`). It is a tip, nothing is gated behind it.
+- It is a make-it-yourself design, not a shipped product. Say so wherever it is offered.
 
 ## Stack
 - Vanilla JS + Vite, three.js for the 3D card. Card art is drawn on 2D canvases and reused for the print pages (`src/printExport.js`, `src/download.js`, minimal PDF writer in `src/pdf.js`).
 - Chat design: Claude edits the card through one `update_card` tool (artifact `sample` capability). Outside Claude a keyword designer stands in.
-- Cloudflare Worker (`worker/index.js`) serves the site and two endpoints: `POST /api/checkout` (Stripe Checkout Session) and `GET /api/verify?session=cs_...` (asks Stripe whether it was paid).
+- Cloudflare Worker (`worker/index.js`) serves the site and two endpoints, `POST /api/donate` and `GET /api/verify` (tip only).
 
-## Payment flow
-Download button -> `/api/checkout` -> Stripe -> back to `/?paid=<session>` -> page restores the design, asks `/api/verify`, then builds and saves the PDF. The paid session and a hash of the design are kept in localStorage so the same design can be re-downloaded. The PDF is generated client-side, so the paywall is a soft one: a determined user can run the code themselves. That trade-off is accepted at this price.
-
-Worker secret required: `STRIPE_SECRET_KEY` (a restricted key with Checkout Sessions write is enough). Until it is set the API answers 503 and the page says payments are not switched on yet.
+## Tip flow
+Coffee button -> `POST /api/donate` -> Stripe Checkout -> back to `/?thanks=<session>` -> page asks `GET /api/verify` (Stripe, never trusts the client) and shows a thank-you plus the GA4 `purchase` event. Worker secret `STRIPE_SECRET_KEY` (restricted key, Checkout Sessions write); without it the tip endpoints answer 503 and the page says so.
 
 ## Run
     npm install

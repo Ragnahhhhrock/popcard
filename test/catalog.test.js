@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PRICE_CENTS, priceLabel } from '../src/pricing.js';
+import { DONATION_CENTS, donationLabel } from '../src/pricing.js';
 
-test('price is A$5.95', () => {
-  assert.equal(PRICE_CENTS, 595);
-  assert.equal(priceLabel(), 'A$5.95');
+test('coffee tip is A$5', () => {
+  assert.equal(DONATION_CENTS, 500);
+  assert.equal(donationLabel(), 'A$5');
 });
