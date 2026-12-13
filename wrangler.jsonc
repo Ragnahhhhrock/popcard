@@ -11,7 +11,7 @@
     "run_worker_first": true
   },
   "routes": [
-    { "pattern": "popcard.art", "custom_domain": true },
-    { "pattern": "www.popcard.art", "custom_domain": true }
+    { "pattern": "popcardd.com", "custom_domain": true },
+    { "pattern": "www.popcardd.com", "custom_domain": true }
   ]
 }

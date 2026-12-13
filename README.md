@@ -1,6 +1,6 @@
 # PopCard
 
-Design a pop-out greeting card by chatting, preview it opening in animated 3D, then pay once and download a print-at-home PDF to cut, fold and glue yourself. Live at https://popcard.art.
+Design a pop-out greeting card by chatting, preview it opening in animated 3D, then pay once and download a print-at-home PDF to cut, fold and glue yourself. Live at https://popcardd.com.
 
 ## Product
 - Free: chat design, templates, text editing, animated 3D preview, and the print-at-home PDF download.
@@ -23,6 +23,6 @@ Coffee button -> `POST /api/donate` -> Stripe Checkout -> back to `/?thanks=<ses
     npm run build    # dist/
 
 ## Deploy
-Cloudflare Workers with static assets (`wrangler.jsonc`), built by Cloudflare Workers Builds from this repo on every push to `main`. The Worker attaches popcard.art and www.popcard.art and redirects www to the apex.
+Cloudflare Workers with static assets (`wrangler.jsonc`), built by Cloudflare Workers Builds from this repo on every push to `main`. The Worker attaches popcardd.com and www.popcardd.com and redirects www to the apex.
 
 See `DESIGN.md` for the design system.
