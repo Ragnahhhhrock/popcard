@@ -355,6 +355,7 @@ import { initDemo } from './demo.js';
     if (b) { track('start_design', { source: 'home_template' }); showApp(); applyTemplate(b.dataset.k); }
   });
 
+  $('explainerVideo').addEventListener('play', () => trackOnce('video_play', { video_title: 'How PopCard works' }));
   initDemo(() => { track('start_design', { source: 'demo_cta' }); showApp(); $('input').focus(); });
 
   // ---------- start ----------

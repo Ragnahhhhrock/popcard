@@ -175,6 +175,6 @@ function localDesigner(text, d, onChange) {
   if (quoted) { d.message = quoted[1] || quoted[2]; notes.push('updated the inside message'); }
   onChange(['all']);
   return notes.length
-    ? `I ${notes.join(', ')}. (Offline designer: open this page in Claude for full chat design.)`
-    : 'I couldn’t pick out a change there. Try naming an occasion, a colour, an emoji, "for Sam", "from Mal", or a message in quotes. (Offline designer: open this page in Claude for full chat design.)';
+    ? `I ${notes.join(', ')}. You can change any of the words in Edit text.`
+    : 'I couldn’t pick out a change there. Try naming an occasion, a colour, an emoji, "for Sam", "from Mal", or a message in quotes. You can also change the words yourself in Edit text.';
 }
