@@ -80,7 +80,7 @@ html = '''<!doctype html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PopCard: design pop-out greeting cards in 3D</title>
     <meta name="description" content="Design a pop-out greeting card by chatting. Pick a template, edit the words, watch it open in 3D, then order printed copies." />
-    <link rel="canonical" href="https://popcard.art/" />
+    <link rel="canonical" href="https://popcard.30products30days.com/" />
     <meta name="theme-color" content="#ffd23f" />
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -91,8 +91,8 @@ html = '''<!doctype html>
     <meta property="og:site_name" content="PopCard" />
     <meta property="og:title" content="PopCard: design pop-out greeting cards in 3D" />
     <meta property="og:description" content="Design a pop-out greeting card by chatting. Pick a template, edit the words, watch it open in 3D, then order printed copies." />
-    <meta property="og:url" content="https://popcard.art/" />
-    <meta property="og:image" content="https://popcard.art/og-image.png" />
+    <meta property="og:url" content="https://popcard.30products30days.com/" />
+    <meta property="og:image" content="https://popcard.30products30days.com/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="A yellow pop-out birthday card opening to reveal a balloon scene, with the text Make a card that jumps out." />
@@ -100,9 +100,9 @@ html = '''<!doctype html>
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="PopCard: design pop-out greeting cards in 3D" />
     <meta name="twitter:description" content="Design a pop-out greeting card by chatting. Pick a template, edit the words, watch it open in 3D, then order printed copies." />
-    <meta name="twitter:image" content="https://popcard.art/og-image.png" />
+    <meta name="twitter:image" content="https://popcard.30products30days.com/og-image.png" />
     <meta name="twitter:image:alt" content="A yellow pop-out birthday card opening to reveal a balloon scene." />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://popcard.art/#site","url":"https://popcard.art/","name":"PopCard","description":"Design a pop-out greeting card by chatting. Pick a template, edit the words, watch it open in 3D, then order printed copies.","inLanguage":"en-AU"},{"@type":"WebApplication","name":"PopCard designer","url":"https://popcard.art/","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and WebGL","offers":{"@type":"Offer","price":"9.95","priceCurrency":"AUD"},"isPartOf":{"@id":"https://popcard.art/#site"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://popcard.30products30days.com/#site","url":"https://popcard.30products30days.com/","name":"PopCard","description":"Design a pop-out greeting card by chatting. Pick a template, edit the words, watch it open in 3D, then order printed copies.","inLanguage":"en-AU"},{"@type":"WebApplication","name":"PopCard designer","url":"https://popcard.30products30days.com/","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and WebGL","offers":{"@type":"Offer","price":"9.95","priceCurrency":"AUD"},"isPartOf":{"@id":"https://popcard.30products30days.com/#site"}}]}</script>
     <meta name="claude:search" content="A bold, sticker-style pop-out greeting card maker. Describe the card you want in a chat, pick from ready-made templates, edit the words, and watch it open in an animated 3D preview before ordering printed copies. Playful yellow, coral and blue look with thick outlines." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet" />

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://popcard.art/sitemap.xml
+Sitemap: https://popcard.30products30days.com/sitemap.xml

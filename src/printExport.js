@@ -176,7 +176,7 @@ export function makeInstructionSheet(design, pieceCount = 2) {
     ctx.fillText('Solid red = cut.  Dashed blue = fold.', x + 40, y + 90);
 
     ctx.font = font(500, 24);
-    ctx.fillText('Sharp tools and small parts: keep away from young children. For personal use. Questions? hello@popcard.art', M, H - 50);
+    ctx.fillText('Sharp tools and small parts: keep away from young children. For personal use. Questions? contact@30products30days.com', M, H - 50);
   });
 }
 

@@ -10,8 +10,8 @@
     "not_found_handling": "404-page",
     "run_worker_first": true
   },
+  "previews": {},
   "routes": [
-    { "pattern": "popcard.art", "custom_domain": true },
-    { "pattern": "www.popcard.art", "custom_domain": true }
+    { "pattern": "popcard.30products30days.com", "custom_domain": true }
   ]
 }
