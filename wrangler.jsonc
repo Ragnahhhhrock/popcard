@@ -12,7 +12,6 @@
   },
   "previews": {},
   "routes": [
-    { "pattern": "popcardd.com", "custom_domain": true },
-    { "pattern": "www.popcardd.com", "custom_domain": true }
+    { "pattern": "popcard.30products30days.com", "custom_domain": true }
   ]
 }
