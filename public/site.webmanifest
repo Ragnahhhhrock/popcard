@@ -1,7 +1,7 @@
 {
   "name": "PopCard",
   "short_name": "PopCard",
-  "description": "Design pop-out greeting cards by chatting, preview them in 3D, and order printed copies.",
+  "description": "Design pop-out greeting cards by chatting, preview them in 3D, and download a free print-at-home PDF.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
