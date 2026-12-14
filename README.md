@@ -1,6 +1,6 @@
 # PopCard
 
-Design a pop-out greeting card by chatting, preview it opening in animated 3D, then pay once and download a print-at-home PDF to cut, fold and glue yourself. Live at https://popcard.30products30days.com.
+Design a pop-out greeting card by chatting, preview it opening in animated 3D, then download a free print-at-home PDF to cut, fold and glue yourself. Live at https://popcard.30products30days.com.
 
 ## Product
 - Free: chat design, templates, text editing, animated 3D preview, and the print-at-home PDF download.
